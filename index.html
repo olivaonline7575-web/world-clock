@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Live world clocks for cities around the world.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>World Clock</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--muted:#9aa8c2;--line:#26334b;--accent:#7c9cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172542 0,#080d19 55%);color:#f4f7ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:26px 16px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.brand{font-size:13px;letter-spacing:.18em;color:#a9b9db;font-weight:700}.tag{font-size:12px;color:#b9c8e6;border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+h1{font-size:clamp(30px,7vw,48px);margin:0 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 24px}
+.featured{background:linear-gradient(135deg,#1b2d50,#121c31);border:1px solid #33496d;border-radius:24px;padding:24px;margin-bottom:16px;box-shadow:0 18px 60px #0005}
+.featured .label{color:#b9c9e8;font-size:13px}.bigtime{font-size:clamp(48px,12vw,76px);font-weight:750;letter-spacing:-.06em;line-height:1.1;margin:10px 0}.date{color:#c3d0e8;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{background:#111a2cdd;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.city{font-weight:700;font-size:17px}.country{font-size:12px;color:var(--muted);margin-top:3px}.time{font-size:34px;font-weight:700;letter-spacing:-.04em;margin:18px 0 4px}.small-date{font-size:12px;color:var(--muted)}button,select{font:inherit}button{border:1px solid #3a4c6c;background:#1a2943;color:#eaf0ff;padding:9px 12px;border-radius:12px;cursor:pointer}button:hover{background:#263b60}.remove{padding:5px 9px;color:#b8c5dc;background:transparent}.controls{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 14px}.controls select,.controls input{background:#111a2c;border:1px solid var(--line);color:#f4f7ff;padding:10px 12px;border-radius:12px;min-width:0}.controls input{flex:1;min-width:170px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:18px}.empty{color:var(--muted);padding:16px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:520px){body{padding:18px 13px}.featured{padding:19px}.top{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">WORLD CLOCK</div><div class="tag">LIVE · AUTO UPDATE</div></div>
+ <h1>Your time, worldwide.</h1>
+ <p class="sub">All clocks update automatically every second.</p>
+ <section class="featured">
+   <div class="label">🇮🇳 YOUR HOME CLOCK · INDIA</div>
+   <div class="bigtime" id="indiaTime">--:--:--</div>
+   <div class="date" id="indiaDate">Loading…</div>
+ </section>
+ <div class="controls">
+   <input id="search" list="cities" placeholder="Search city (e.g. Tokyo, London)">
+   <datalist id="cities"></datalist>
+   <button id="add">＋ Add city</button>
+   <select id="format" aria-label="Time format"><option value="12">12-hour</option><option value="24">24-hour</option></select>
+ </div>
+ <section class="grid" id="clocks"></section>
+ <p class="hint">Tip: Add cities by typing a city name. Time zones are handled by your device's built-in international time data. Mexico has multiple time zones, so choose a city such as Mexico City, Cancún or Mazatlán.</p>
+</main>
+<script>
+const cityData = [
+ ["Beijing","China","Asia/Shanghai","🇨🇳"],
+ ["Shanghai","China","Asia/Shanghai","🇨🇳"],
+ ["Tokyo","Japan","Asia/Tokyo","🇯🇵"],
+ ["Seoul","South Korea","Asia/Seoul","🇰🇷"],
+ ["Dubai","UAE","Asia/Dubai","🇦🇪"],
+ ["London","United Kingdom","Europe/London","🇬🇧"],
+ ["Paris","France","Europe/Paris","🇫🇷"],
+ ["New York","USA","America/New_York","🇺🇸"],
+ ["Los Angeles","USA","America/Los_Angeles","🇺🇸"],
+ ["Mexico City","Mexico","America/Mexico_City","🇲🇽"],
+ ["Mazatlán","Mexico","America/Mazatlan","🇲🇽"],
+ ["Cancún","Mexico","America/Cancun","🇲🇽"],
+ ["São Paulo","Brazil","America/Sao_Paulo","🇧🇷"],
+ ["Sydney","Australia","Australia/Sydney","🇦🇺"],
+ ["Singapore","Singapore","Asia/Singapore","🇸🇬"],
+ ["Bangkok","Thailand","Asia/Bangkok","🇹🇭"]
+];
+let selected = ["Beijing","Mazatlán","London"];
+let use24 = false;
+const $ = id => document.getElementById(id);
+const datalist = $("cities");
+cityData.forEach(c=>{const o=document.createElement("option");o.value=c[0];datalist.appendChild(o)});
+function fmt(zone, opts){return new Intl.DateTimeFormat(undefined,{timeZone:zone,...opts})}
+function time(zone){return fmt(zone,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!use24}).format(new Date())}
+function date(zone){return fmt(zone,{weekday:"long",year:"numeric",month:"long",day:"numeric"}).format(new Date())}
+function render(){
+ $("indiaTime").textContent=time("Asia/Kolkata");
+ $("indiaDate").textContent=date("Asia/Kolkata")+" · IST (UTC+5:30)";
+ const wrap=$("clocks");wrap.innerHTML="";
+ selected.forEach(name=>{
+  const c=cityData.find(x=>x[0].toLowerCase()===name.toLowerCase());if(!c)return;
+  const card=document.createElement("article");card.className="card";
+  const head=document.createElement("div");head.className="cardhead";
+  const info=document.createElement("div");
+  const city=document.createElement("div");city.className="city";city.textContent=c[3]+" "+c[0];
+  const country=document.createElement("div");country.className="country";country.textContent=c[1]+" · "+c[2].replaceAll("_"," ");
+  info.append(city,country);
+  const remove=document.createElement("button");remove.className="remove";remove.textContent="✕";remove.title="Remove "+c[0];remove.setAttribute("aria-label","Remove "+c[0]);remove.onclick=()=>{selected=selected.filter(n=>n!==name);render()};
+  head.append(info,remove);
+  const t=document.createElement("div");t.className="time";t.textContent=time(c[2]);
+  const d=document.createElement("div");d.className="small-date";d.textContent=date(c[2]);
+  card.append(head,t,d);wrap.appendChild(card);
+ });
+}
+$("add").onclick=()=>{
+ const value=$("search").value.trim().toLowerCase();
+ const c=cityData.find(x=>x[0].toLowerCase()===value);
+ if(!c){alert("City not found in the quick list. Try Beijing, Tokyo, London, Mexico City, Mazatlán or another listed city.");return}
+ if(!selected.includes(c[0]))selected.push(c[0]);
+ $("search").value="";render();
+};
+$("search").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click()});
+$("format").onchange=e=>{use24=e.target.value==="24";render()};
+render();setInterval(render,1000);
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
